@@ -1,0 +1,30 @@
+nameOverride: "dev-<app-name>-service"
+fullnameOverride: "dev-<app-name>-service"
+
+# PVC Claim Mount Certs
+persistence:
+  name: dev-certs-efs
+  enabled: true
+  existingClaim: dev-certs-efs
+  accessMode: ReadWriteOnce
+  size: 1Gi
+  mounts:
+    - mountPath: /datadir/
+      name: dev-certs-efs
+
+# Scalability and Stability
+replicaCount: 1
+maxReplicaCount: 2
+
+scalingMetrics:
+  targetCPUUtilizationPercentage: 90
+
+maxUnavailablePods: 25%
+
+# Environment
+environmentShort: dev
+environmentFull: development
+
+
+env:
+  ENVIRONMENT: dev

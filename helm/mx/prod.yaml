@@ -1,0 +1,27 @@
+nameOverride: "prod-<app-name>-service"
+fullnameOverride: "prod-<app-name>-service"
+
+# PVC Claim Mount
+persistence:
+  name: prod-certs-efs
+  enabled: true
+  existingClaim: prod-certs-efs
+  accessMode: ReadWriteOnce
+  size: 1Gi
+  mounts:
+    - mountPath: /datadir/
+      name: prod-certs-efs
+
+# Scalability and Stability
+replicaCount: 2
+maxReplicaCount: 5
+
+maxUnavailablePods: 25%
+
+# Environment
+environmentShort: prod
+environmentFull: prod
+
+env:
+  ENVIRONMENT: prod
+  LOG_LEVEL: WARNING

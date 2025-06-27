@@ -1,0 +1,26 @@
+nameOverride: "beauto-<app-name>-service"
+fullnameOverride: "beauto-<app-name>-service"
+
+# PVC Claim Mount
+persistence:
+  name: beauto-certs-efs
+  enabled: true
+  existingClaim: beauto-certs-efs
+  accessMode: ReadWriteOnce
+  size: 1Gi
+  mounts:
+    - mountPath: /datadir/
+      name: beauto-certs-efs
+
+# Scalability and Stability
+replicaCount: 1
+maxReplicaCount: 3
+
+maxUnavailablePods: 25%
+
+# Environment
+environmentShort: beauto
+environmentFull: beauto
+
+env:
+  ENVIRONMENT: beauto

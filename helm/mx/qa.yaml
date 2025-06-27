@@ -1,0 +1,26 @@
+nameOverride: "qa-<app-name>-service"
+fullnameOverride: "qa-<app-name>-service"
+
+# PVC Claim Mount
+persistence:
+  name: qa-certs-efs
+  enabled: true
+  existingClaim: qa-certs-efs
+  accessMode: ReadWriteOnce
+  size: 1Gi
+  mounts:
+    - mountPath: /datadir/
+      name: qa-certs-efs
+
+# Scalability and Stability
+replicaCount: 1
+maxReplicaCount: 3
+
+maxUnavailablePods: 25%
+
+# Environment
+environmentShort: qa
+environmentFull: qa
+
+env:
+  ENVIRONMENT: qa

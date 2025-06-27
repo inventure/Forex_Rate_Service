@@ -1,0 +1,54 @@
+networks:
+  app-net:
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - JFROG_USERNAME=${JFROG_USERNAME}
+        - JFROG_PASSWORD=${JFROG_PASSWORD}
+    restart: always
+    volumes:
+      - ./app:/app/app
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    networks:
+      - app-net
+    depends_on:
+      - mariadb
+  mariadb:
+    container_name: mariadb-python-backed
+    image: mariadb:10.3
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: default
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    networks:
+      - app-net
+    ports:
+      - 3306:3306
+    healthcheck:
+      test: "/usr/bin/mysql --user=root --password=root --execute \"SHOW DATABASES;\""
+      interval: 10s
+      timeout: 5s
+      retries: 50
+  otel-collector:
+    image: otel/opentelemetry-collector:latest
+    container_name: otel-collector
+    ports:
+      - "4317:4317" # OTLP gRPC (traces/metrics/logs)
+      - "4318:4318" # OTLP HTTP (traces/metrics/logs)
+      - "55681:55681" # OpenTelemetry Protocol (OTLP) endpoint
+      - "13133:13133" # Health Check
+      - "8888:8888" # Debugging UI (zPages)
+    networks:
+      - app-net
+    volumes:
+      - ./app/config/otel-config.yml:/etc/otel-config.yml
+    command: [ "--config", "/etc/otel-config.yml" ]
+

@@ -1,0 +1,26 @@
+nameOverride: "stage-<app-name>-service"
+fullnameOverride: "stage-<app-name>-service"
+
+# PVC Claim Mount
+persistence:
+  name: stage-certs-efs
+  enabled: true
+  existingClaim: stage-certs-efs
+  accessMode: ReadWriteOnce
+  size: 1Gi
+  mounts:
+    - mountPath: /datadir/
+      name: stage-certs-efs
+
+# Scalability and Stability
+replicaCount: 1
+maxReplicaCount: 3
+
+maxUnavailablePods: 25%
+
+# Environment
+environmentShort: stage
+environmentFull: stage
+
+env:
+  ENVIRONMENT: stage

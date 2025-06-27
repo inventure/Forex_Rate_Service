@@ -1,0 +1,8 @@
+[run]
+omit =
+    */__init__.py
+    app/config/*
+    app/main.py
+    app/utils/enums.py
+    app/utils/files.py
+    app/utils/logger.py

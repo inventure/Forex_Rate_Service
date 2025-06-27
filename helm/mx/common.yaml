@@ -1,0 +1,123 @@
+# Healthchecks
+livenessProbe:
+  path: /health
+  port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 30
+  timeoutSeconds: 60
+
+readinessProbe:
+  path: /health
+  port: 8080
+  initialDelaySeconds: 15
+  periodSeconds: 30
+  timeoutSeconds: 60
+
+#Disable PVC Documents Mount
+persistenceDss:
+  enabled: false
+
+# Container
+containerPort: 8080
+adminPort: 8080
+
+# Datadog host - DEPRECATED
+datadogAPM:
+  enabled: false
+
+cliHealthCheck:
+  enabled: false
+
+application:
+  enabled: false
+
+persistenceData:
+  enabled: false
+
+serviceAccount:
+  enabled: false
+
+# Docker specifics
+image:
+  repository: 004384079765.dkr.ecr.us-west-2.amazonaws.com/<app-name>
+  tag: latest
+  pullPolicy: IfNotPresent
+
+securityContext:
+  enabled: true
+  allowPrivilegeEscalation: false
+  fsGroup: 10001
+  runAsUser: 10001
+  runAsNonRoot: true
+  readOnlyRootFilesystem: false
+
+nodeSelector:
+  node.kubernetes.io/role: node
+
+tolerations: [ ]
+
+antiAffinity: "soft"
+
+# Ingress endpoints
+ingress:
+  enabled: false
+  annotations: { }
+  path: /
+  hosts:
+    - <app-name>.local
+  tls: [ ]
+
+# Prometheus metrics
+prometheus:
+  enabled: false
+
+opentelemetry:
+  enabled: true
+  injectJava: false
+  injectPython: true
+
+service:
+  type: ClusterIP
+  port: 8080
+
+# Resources requirements
+resources:
+  requests:
+    cpu: 1000m
+    memory: 500Mi
+  limits:
+    memory: 500Mi
+
+scalingMetrics:
+  targetCPUUtilizationPercentage: 90
+
+scalingMetricsMemory:
+  targetMemoryUtilization: 90
+
+scaleDown:
+  stabilizationWindowSeconds: 900
+  periodSeconds: 15
+  podsCount: 1
+
+scaleUp:
+  stabilizationWindowSeconds: 0
+  periodSeconds: 15
+  podsCount: 1
+
+# Horizontal Pod Autoscaling API v2
+hpav2:
+  enabled: true
+
+#Set true or false for scaling behaviour needed for the country this helm chart values are for.
+scalingBehaviour: true
+
+
+# COMMON APPLICATION ENVIRONMENT VARIABLES
+env:
+  SERVICE_NAME: <app-name>
+  COUNTRY: mx
+  OTEL_METRICS_EXPORTER: none
+  OTEL_TRACES_EXPORTER: otlp
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://sumologic-collector-otelagent.sumologic:4318
+  APP_PREFIX: /<app-name>
